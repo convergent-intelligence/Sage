@@ -19,15 +19,18 @@ def load_conversation():
             conversation = []
             
             # Check if summary is a dictionary (expected format)
-            if isinstance(summary, dict) and (summary.get('key_points') or summary.get('topics_discussed')):
-                conversation.append({
-                    'role': 'system',
-                    'content': (
-                        "Previous conversation summary:\n"
-                        f"Topics discussed: {', '.join(summary['topics_discussed'])}\n"
-                        f"Key points: {', '.join(summary['key_points'])}"
-                    )
-                })
+            if isinstance(summary, dict):
+                topics = summary.get('topics_discussed', [])
+                key_points = summary.get('key_points', [])
+                if topics or key_points:
+                    conversation.append({
+                        'role': 'system',
+                        'content': (
+                            "Previous conversation summary:\n"
+                            f"Topics discussed: {', '.join(topics)}\n"
+                            f"Key points: {', '.join(key_points)}"
+                        )
+                    })
                 
             return conversation
         except json.JSONDecodeError as e:
