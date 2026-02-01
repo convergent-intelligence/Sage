@@ -7,7 +7,7 @@ import getpass
 import psutil
 import subprocess
 import shlex
-from commands import show_help, exit_program, options_menu, manage_api_key, clear_conversation
+from commands import show_help, exit_program, options_menu, manage_api_key
 from pathlib import Path
 from config import load_options, load_available_models, save_options, read_api_key
 from conversation import load_conversation, save_conversation, clear_conversation
@@ -37,43 +37,6 @@ SAGE_DIR = os.path.join(HOME_DIR, '.sage')
 SECRET_KEY_FILE = os.path.join(SAGE_DIR, 'secret.key')
 API_ENC_FILE = os.path.join(SAGE_DIR, 'api.enc')
 API_KEY_HELP_FILE = '/usr/share/sage/Get_API_Key.txt'
-
-def read_api_key():
-    if ensure_sage_setup():
-        key = load_key()
-        try:
-            with open(API_ENC_FILE, 'rb') as enc_file:
-                encrypted_key = enc_file.read()
-            return decrypt_api_key(encrypted_key, key)
-        except Exception as e:
-            print(f"Error reading encrypted API key: {e}")
-            sys.exit(1)
-    else:
-        if os.path.exists(API_KEY_HELP_FILE):
-            try:
-                with open(API_KEY_HELP_FILE, 'r') as help_file:
-                    help_text = help_file.read()
-                    print(help_text)
-            except Exception as e:
-                print(f"Error reading help file: {e}")
-                sys.exit(1)
-        else:
-            print("Help file not found. Please ensure 'Get_API_Key.txt' exists.")
-            sys.exit(1)
-        choice = input("API key not found. Would you like to enter your API key now? (y/n): ").strip().lower()
-        if choice == 'y':
-            api_key_input = input("Please paste your OpenAI API key: ").strip()
-            if api_key_input:
-                key = load_key()
-                encrypt_api_key(api_key_input, key)
-                print("API key saved securely.")
-                return api_key_input
-            else:
-                print("No API key entered. Exiting.")
-                sys.exit(1)
-        else:
-            print("Exiting without setting API key.")
-            sys.exit(1)
 
 def load_system_prompt():
     system_prompt_file = '/usr/share/sage/system_prompt.txt'
